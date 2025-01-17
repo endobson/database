@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+<script>
+"use strict";
+
+window.addEventListener("DOMContentLoaded", () => { 
+
+  var current_version = -1;
+  var next_version = 0;
+
+  const load = async () => {
+    const version = next_version;
+    next_version = next_version + 1;
+    
+    const resource = "eval/100";
+    const response = await fetch(resource);
+    const text = await response.text();
+
+    if (version > current_version) {
+      current_version = version;
+      const newContent = document.createElement("pre");
+      const newRendered = document.createElement("pre");
+      newContent.textContent = text;
+      newRendered.setHTMLUnsafe(text)
+
+      document.getElementById("content").replaceChildren(newContent);
+      document.getElementById("rendered").replaceChildren(newRendered);
+    }
+  }
+
+  load();
+
+  const evtSource = new EventSource("updates.rkt");
+  evtSource.onmessage = (event) => {
+    load();
+  };
+
+});
+
+
+</script>
+</head>
+
+<div>Rendered</div>
+<div id='rendered'></div>
+<div> Original Text </div>
+<div id='content'></div>
+
+
+
+</html>

@@ -82,13 +82,35 @@
 (define (view-handler req name)
   (response/full
     200 #f (current-seconds) #"text/plain" '()
-    (list #"test\n" (string->bytes/utf-8 name) #"\n")))
+    (list (string->bytes/utf-8 (get-buffer)))
+    ))
+
+
+(define (eval-handler req name)
+  (define ns (make-base-namespace))
+  (define code (get-buffer))
+  (define p (open-input-string code))
+  (define output
+    (with-output-to-bytes
+      (lambda ()
+        (let loop ()
+          (define stx (read-syntax 'buffer p))
+          (unless (eof-object? stx)
+           (eval stx ns)
+           (loop))))))
+
+
+  (response/full
+    200 #f (current-seconds) #"text/plain" '()
+    (list output)
+    ))
 
 
 (define dispatcher
   (dispatch-case
     [("updates.rkt") updates-handler]
-    [("view" (string-arg)) view-handler]))
+    [("view" (string-arg)) view-handler]
+    [("eval" (string-arg)) eval-handler]))
  
 
 (serve/servlet 
