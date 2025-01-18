@@ -51,9 +51,10 @@
     ))
 
 
-(define (read-value p)
+(define (read-value p #:eof-allowed? [eof-allowed? #f])
   (define b (read-byte p))
   (cond
+    [(eof-object? b) (if eof-allowed? b (error 'read-value "Unexpected EOF."))]
     [(<= 0 b 127) b]
     [(<= #xE0 b) (- b 256)]
     [(= (bitwise-and #xF0 b) #x90)

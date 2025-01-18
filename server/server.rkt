@@ -47,6 +47,8 @@
      (void)]
     [`(2 "nvim_buf_detach_event" ,_)
      (void)]
+    [`(1 100 nil #t)
+     (void)]
     [_
      (error 'handle-response "Unknown response: ~v" m)]))
 
@@ -60,11 +62,16 @@
           (define buf-amt (read-bytes-avail! buf in-port))
           (unless (eof-object? buf-amt)
             ;(printf "Done reading ~a bytes~n" buf-amt)
-            (define message (call-with-input-bytes (subbytes buf 0 buf-amt) read-value))
-            ;(print message)
-            ;(newline)
-            (handle-response message)
-            (channel-put chan (get-buffer))
+            (call-with-input-bytes (subbytes buf 0 buf-amt)
+              (lambda (p)
+                (let loop2 ()
+                  (define message (read-value p #:eof-allowed? #t))
+                  (unless (eof-object? message)
+                    ;(print message)
+                    ;(newline)
+                    (handle-response message)
+                    (channel-put chan (get-buffer))
+                    (loop2)))))
             (loop)))))
     (make-broadcaster (make-event-stream chan))))
 
