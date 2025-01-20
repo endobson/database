@@ -21,13 +21,17 @@ window.addEventListener("DOMContentLoaded", () => {
 
     if (version > current_version) {
       current_version = version;
-      const newContent = document.createElement("pre");
-      const newRendered = document.createElement("pre");
-      newContent.textContent = text;
-      newRendered.setHTMLUnsafe(text)
+      const renderedHolder = document.getElementById("rendered");
+      const renderedRange = document.createRange();
+      renderedRange.selectNode(document.getElementById("rendered"));
+      const parsedElem = renderedRange.createContextualFragment(text);
 
-      document.getElementById("content").replaceChildren(newContent);
-      document.getElementById("rendered").replaceChildren(newRendered);
+      const unparsedElem = document.createElement("pre");
+      unparsedElem.textContent = text;
+
+      document.getElementById("content").replaceChildren(unparsedElem);
+      document.getElementById("rendered").replaceChildren(parsedElem);
+      console.log("Reloaded sucessfully")
     }
   }
 
@@ -41,6 +45,12 @@ window.addEventListener("DOMContentLoaded", () => {
 });
 
 
+</script>
+<script
+      src="https://cdnjs.cloudflare.com/ajax/libs/gl-matrix/2.8.1/gl-matrix-min.js"
+      integrity="sha512-zhHQR0/H5SEBL3Wn6yYSaTTZej12z0hVZKOv3TwCUXT1z5qeqGcXJLLrbERYRScEDDpYIJhPC1fk31gqR783iQ=="
+      crossorigin="anonymous"
+      defer>
 </script>
 </head>
 
