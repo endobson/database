@@ -7,39 +7,61 @@
 "use strict";
 
 window.addEventListener("DOMContentLoaded", () => { 
-
   var current_version = -1;
   var next_version = 0;
+  var outstanding_version = null;
+  var on_deck_version = null;
 
-  const load = async () => {
-    const version = next_version;
-    next_version = next_version + 1;
-    
+
+  const load = async (version) => {
+    console.log(`Starting Load of Version: ${version}`)
     const resource = "eval/100";
     const response = await fetch(resource);
     const text = await response.text();
 
-    if (version > current_version) {
-      current_version = version;
-      const renderedHolder = document.getElementById("rendered");
-      const renderedRange = document.createRange();
-      renderedRange.selectNode(document.getElementById("rendered"));
-      const parsedElem = renderedRange.createContextualFragment(text);
+    console.assert(version > current_version, version, current_version);
 
-      const unparsedElem = document.createElement("pre");
-      unparsedElem.textContent = text;
+    current_version = version;
 
-      document.getElementById("content").replaceChildren(unparsedElem);
-      document.getElementById("rendered").replaceChildren(parsedElem);
-      console.log("Reloaded sucessfully")
+    outstanding_version = null;
+    if (on_deck_version != null) {
+      outstanding_version = on_deck_version;
+      on_deck_version = null;
+      load(outstanding_version)
+    }
+
+    console.log(`Rendering Version: ${version}`)
+    const renderedHolder = document.getElementById("rendered");
+    const renderedRange = document.createRange();
+    renderedRange.selectNode(document.getElementById("rendered"));
+    const parsedElem = renderedRange.createContextualFragment(text);
+
+    const unparsedElem = document.createElement("pre");
+    unparsedElem.textContent = text;
+
+    document.getElementById("content").replaceChildren(unparsedElem);
+    document.getElementById("rendered").replaceChildren(parsedElem);
+    console.log(`Sucessfully Rendered Version: ${version}`)
+  }
+
+  const request_update = async () => {
+    const version = next_version;
+    next_version = next_version + 1;
+
+    if (outstanding_version == null) {
+      outstanding_version = version;
+      load(outstanding_version)
+    } else {
+      on_deck_version = version;
     }
   }
 
-  load();
+
+  request_update();
 
   const evtSource = new EventSource("updates.rkt");
   evtSource.onmessage = (event) => {
-    load();
+    request_update();
   };
 
 });
