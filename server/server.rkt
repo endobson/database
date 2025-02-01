@@ -17,6 +17,7 @@
 (define-values
   (in-port out-port) (unix-socket-connect pipe-path))
 
+(define init-directory (current-directory))
 
 
 (write-value '(0 100 "nvim_buf_attach" (0 #t ())) out-port)
@@ -89,22 +90,23 @@
 
 (define (eval-handler req name)
   (define ns (make-base-namespace))
-  (define code (get-buffer))
-  (define p (open-input-string code))
-  (define output
-    (with-output-to-bytes
-      (lambda ()
-        (let loop ()
-          (define stx (read-syntax 'buffer p))
-          (unless (eof-object? stx)
-           (eval stx ns)
-           (loop))))))
+  (parameterize ([current-load-relative-directory init-directory])
+    (define code (get-buffer))
+    (define p (open-input-string code))
+    (define output
+      (with-output-to-bytes
+        (lambda ()
+          (let loop ()
+            (define stx (read-syntax 'buffer p))
+            (unless (eof-object? stx)
+             (eval stx ns)
+             (loop))))))
+    (response/full
+      200 #f (current-seconds) #"text/plain" '()
+      (list output)
+      )))
 
 
-  (response/full
-    200 #f (current-seconds) #"text/plain" '()
-    (list output)
-    ))
 
 
 (define dispatcher
