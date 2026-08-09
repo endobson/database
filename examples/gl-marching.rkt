@@ -123,23 +123,139 @@
 
         (flatten-scene (map (lambda (q) (tri-mesh (quad->four-tris q))) faces)))))
 
+  (define marched-corner
+    (let ()
+      (define inner-facing-corner1
+        (triangle
+          (triangle-point (point -5  5 0) (displacement 1.0 0 0) (color 1.0 1.0 1.0 1.0))
+          (triangle-point (point -5 10 5)  (displacement 1.0 0 0) (color 1.0 1.0 1.0 1.0))
+          (triangle-point (point  0  5 5)  (displacement 1.0 0 0) (color 1.0 1.0 1.0 1.0))
+          ))
+    
+      (define outer-facing-corner1
+        (triangle
+          (triangle-p2 inner-facing-corner1)
+          (triangle-p1 inner-facing-corner1)
+          (triangle-p3 inner-facing-corner1)))
 
-  (define inner-facing-corner1
-    (list
-      (list (list -2 -2 0) (list 1.0 1.0 1.0 1.0) (list 1.0 0 0))
-      (list (list -2 0 2) (list 1.0 1.0 1.0 1.0) (list 1.0 0 0))
-      (list (list 0 -2 2) (list 1.0 1.0 1.0 1.0) (list 1.0 0 0))
-      ))
+      (flatten-scene
+        (list
+          (tri-mesh (list inner-facing-corner1 outer-facing-corner1))
+          (cube .2 (point -5  5 -5) (color 1.0 0.0 0.0 1.0))
+          (cube .2 (point -5  5  5) (color 0.0 1.0 0.0 1.0))
+          (cube .2 (point -5 15 -5) (color 1.0 0.0 0.0 1.0))
+          (cube .2 (point -5 15  5) (color 1.0 0.0 0.0 1.0))
+          (cube .2 (point  5  5 -5) (color 1.0 0.0 0.0 1.0))
+          (cube .2 (point  5  5  5) (color 1.0 0.0 0.0 1.0))
+          (cube .2 (point  5 15 -5) (color 1.0 0.0 0.0 1.0))
+          (cube .2 (point  5 15  5) (color 1.0 0.0 0.0 1.0))))))
 
-  (define outer-facing-corner1
-    (list
-      (second inner-facing-corner1)
-      (first inner-facing-corner1)
-      (third inner-facing-corner1)))
+  (define marched-edge
+    (let ()
+      (define inner-facing1
+        (triangle
+          (triangle-point (point -5  5 0) (displacement 1.0 0 0) (color 1.0 1.0 1.0 1.0))
+          (triangle-point (point -5 15 0) (displacement 1.0 0 0) (color 1.0 1.0 1.0 1.0))
+          (triangle-point (point  0  5 5) (displacement 1.0 0 0) (color 1.0 1.0 1.0 1.0))
+          ))
+      (define inner-facing2
+        (triangle
+          (triangle-point (point -5 15 0) (displacement 1.0 0 0) (color 1.0 1.0 1.0 1.0))
+          (triangle-point (point  0 15 5)  (displacement 1.0 0 0) (color 1.0 1.0 1.0 1.0))
+          (triangle-point (point  0 5  5)  (displacement 1.0 0 0) (color 1.0 1.0 1.0 1.0))
+          ))
+
+    
+      (define outer-facing1
+        (triangle
+          (triangle-p2 inner-facing1)
+          (triangle-p1 inner-facing1)
+          (triangle-p3 inner-facing1)))
+
+      (define outer-facing2
+        (triangle
+          (triangle-p2 inner-facing2)
+          (triangle-p1 inner-facing2)
+          (triangle-p3 inner-facing2)))
+
+      (flatten-scene
+        (list
+          (tri-mesh (list inner-facing1 inner-facing2 outer-facing1 outer-facing2))
+          (cube .2 (point -5  5 -5) (color 1.0 0.0 0.0 1.0))
+          (cube .2 (point -5  5  5) (color 0.0 1.0 0.0 1.0))
+          (cube .2 (point -5 15 -5) (color 1.0 0.0 0.0 1.0))
+          (cube .2 (point -5 15  5) (color 0.0 1.0 0.0 1.0))
+          (cube .2 (point  5  5 -5) (color 1.0 0.0 0.0 1.0))
+          (cube .2 (point  5  5  5) (color 1.0 0.0 0.0 1.0))
+          (cube .2 (point  5 15 -5) (color 1.0 0.0 0.0 1.0))
+          (cube .2 (point  5 15  5) (color 1.0 0.0 0.0 1.0))))))
+
+  (define marched-face-corners
+    (let ()
+      (define inner-facing-corner1
+        (triangle
+          (triangle-point (point -5  5 0) (displacement 1.0 0 0) (color 1.0 1.0 1.0 1.0))
+          (triangle-point (point -5 10 5)  (displacement 1.0 0 0) (color 1.0 1.0 1.0 1.0))
+          (triangle-point (point  0  5 5)  (displacement 1.0 0 0) (color 1.0 1.0 1.0 1.0))
+          ))
+    
+      (define outer-facing-corner1
+        (triangle
+          (triangle-p2 inner-facing-corner1)
+          (triangle-p1 inner-facing-corner1)
+          (triangle-p3 inner-facing-corner1)))
+
+      (define inner-facing-corner2
+        (triangle
+          (triangle-point (point -5  15 0) (displacement 1.0 0 0) (color 1.0 1.0 1.0 1.0))
+          (triangle-point (point -5  10 -5)  (displacement 1.0 0 0) (color 1.0 1.0 1.0 1.0))
+          (triangle-point (point  0  15 -5)  (displacement 1.0 0 0) (color 1.0 1.0 1.0 1.0))
+          ))
+    
+      (define outer-facing-corner2
+        (triangle
+          (triangle-p2 inner-facing-corner2)
+          (triangle-p1 inner-facing-corner2)
+          (triangle-p3 inner-facing-corner2)))
+
+
+      (flatten-scene
+        (list
+          (tri-mesh (list inner-facing-corner1 outer-facing-corner1
+                          inner-facing-corner2 outer-facing-corner2))
+          (cube .2 (point -5  5 -5) (color 1.0 0.0 0.0 1.0))
+          (cube .2 (point -5  5  5) (color 0.0 1.0 0.0 1.0))
+          (cube .2 (point -5 15 -5) (color 0.0 1.0 0.0 1.0))
+          (cube .2 (point -5 15  5) (color 1.0 0.0 0.0 1.0))
+          (cube .2 (point  5  5 -5) (color 1.0 0.0 0.0 1.0))
+          (cube .2 (point  5  5  5) (color 1.0 0.0 0.0 1.0))
+          (cube .2 (point  5 15 -5) (color 1.0 0.0 0.0 1.0))
+          (cube .2 (point  5 15  5) (color 1.0 0.0 0.0 1.0))))))
+    
+
 
   (define (in-volume? x y z)
     (define dy (- 10 y))
     (< (+ (* dy dy) (* x x) (* z z)) 64))
+
+  (define (in-volume/torus? x y z)
+    (define dy (- 10 y))
+    (define origin-distance (sqrt (+ (* dy dy) (* x x) (* z z))))
+    (define xy-distance (sqrt (+ (* dy dy) (* x x))))
+    (define z-distance (sqrt (+ (* z z))))
+    (define z-signed-distance (- z-distance 2.5))
+    (define xy-signed-distance (- xy-distance 7.5))
+    (< (+ (abs xy-signed-distance) z-signed-distance) 0))
+
+  (define (torus-distance x y z)
+    (define dy (- 10 y))
+    (define origin-distance (sqrt (+ (* dy dy) (* x x) (* z z))))
+    (define xy-distance (sqrt (+ (* dy dy) (* x x))))
+    (define z-distance (sqrt (+ (* z z))))
+    (define z-signed-distance (- z-distance 2.5))
+    (define xy-signed-distance (- xy-distance 7.5))
+    (+ (abs xy-signed-distance) z-signed-distance))
+
 
   (define last-time (current-inexact-monotonic-milliseconds))
   (define (split-time)
@@ -157,31 +273,48 @@
   (define z-min -10)
   (define z-max 10)
 
+  (define stride 1)
+  (define corner-grid
+    (for/vector ([x (in-inclusive-range x-min x-max stride)])
+      (for/vector ([y (in-inclusive-range y-min y-max stride)])
+        (for/vector ([z (in-inclusive-range y-min y-max stride)])
+          (torus-distance x y z)))))
+
   (define scene
     (flatten-scene
       (list
-        (for*/list ([x (in-inclusive-range x-min x-max 2.5)]
-                    [y (in-inclusive-range y-min y-max 2.5)]
-                    [z (in-inclusive-range z-min z-max 2.5)]
-                    #:when (in-volume? x y z)
+        #;
+        (for*/list ([x (in-inclusive-range x-min x-max )]
+                    [y (in-inclusive-range y-min y-max 5)]
+                    [z (in-inclusive-range z-min z-max 5)]
+                    ;#:when (in-volume? x y z)
                     #:when #t)
           (define xp (/ (- x x-min) (- x-max x-min)))
           (define yp (/ (- y y-min) (- y-max y-min)))
           (define zp (/ (- z z-min) (- z-max z-min)))
-          (cube 1.25 (point x y z) (color (+ yp .3) (+ xp .3) (+ zp .3) 1.0))
+          (cube .20 (point x y z) (color (+ yp .3) (+ xp .3) (+ zp .3) 1.0))
           )
+        #;
         (cube 20 (point 0 -20 0) (color 1.0 0.0 0.0 1.0))
-        ;(cube .2 (point -1 -1 -1) (color 1.0 0.0 0.0 1.0))
-        ;(cube .2 (point -1 -1  1) (color 0.0 1.0 0.0 1.0))
-        ;(cube .2 (point -1  1 -1) (color 1.0 0.0 0.0 1.0))
-        ;(cube .2 (point -1  1  1) (color 1.0 0.0 0.0 1.0))
-        ;(cube .2 (point  1 -1 -1) (color 1.0 0.0 0.0 1.0))
-        ;(cube .2 (point  1 -1  1) (color 1.0 0.0 0.0 1.0))
-        ;(cube .2 (point  1  1 -1) (color 1.0 0.0 0.0 1.0))
-        ;(cube .2 (point  1  1  1) (color 1.0 0.0 0.0 1.0))
+        ;marched-corner
+        ;marched-edge
+        ;marched-face-corners
+        (for*/list ([x (in-inclusive-range x-min x-max 1)]
+                    [y (in-inclusive-range y-min y-max 1)]
+                    [z (in-inclusive-range z-min z-max 1)]
+                    #:when (in-volume/torus? x y z)
+                    #:when #t)
+          (define xp (/ (- x x-min) (- x-max x-min)))
+          (define yp (/ (- y y-min) (- y-max y-min)))
+          (define zp (/ (- z z-min) (- z-max z-min)))
+          (define c 
+            (if (in-volume/torus? x y z)
+                (color 1.0 0.0 0.0 1.0)
+                (color 1.0 0.0 0.0 1.0)))
+          (cube .20 (point x y z) c))
+
+
         )))
-      ;inner-facing-corner1
-      ;outer-facing-corner1
   (eprintf "Done Making scene ~a ~n" (split-time))
 
   (define ordered-points
@@ -521,11 +654,11 @@
       function render(nowTime) {
         if (lastTime == null) {
           lastTime = nowTime;
-          squareRotation = 2.0;
+          squareRotation = 0.0;
         } else {
           const deltaTime = nowTime - lastTime;
           lastTime = nowTime;
-          squareRotation += deltaTime * .0005;
+          squareRotation += deltaTime * .0002;
         }
 
         drawScene(gl, programInfo, buffers);
